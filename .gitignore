@@ -12,3 +12,6 @@ packages/
 # Machine specific settings
 Directory.Build.props
 override.cfg
+
+
+*.uid
