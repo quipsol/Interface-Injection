@@ -1,0 +1,14 @@
+.godot/
+bin/
+/android/
+.git/
+.idea/
+.vs/
+publish/
+Properties/
+packages/
+.editorconfig
+*.user
+# Machine specific settings
+Directory.Build.props
+override.cfg

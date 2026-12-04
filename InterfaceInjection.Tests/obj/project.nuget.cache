@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "TKqfTToUGI0=",
+  "success": true,
+  "projectFilePath": "D:\\Projects\\Modding\\Slay the Spire 2 Modding\\My Mods\\Playground\\InterfaceInjection.Tests\\InterfaceInjection.Tests.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Feuerfalke\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\9.0.7\\microsoft.netcore.app.host.win-x64.9.0.7.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -1,0 +1,154 @@
+﻿<Project Sdk="Godot.NET.Sdk/4.5.1" InitialTargets="CheckDependencyPaths">
+    <Import Project=".\Sts2PathDiscovery.props"/>
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <LangVersion>preview</LangVersion>
+        <EnablePreviewFeatures>true</EnablePreviewFeatures>
+        <ImplicitUsings>true</ImplicitUsings>
+        <Nullable>enable</Nullable> <!--Makes code analysis regarding null values stricter.-->
+        <Publicize>False</Publicize> <!--Allows access to originally private/protected members but may (unlikely to) cause errors.-->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+        <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
+        <PathMap>$(AppOutputBase)=.\</PathMap>
+        <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+        <!-- Disable architecture mismatch warning; mods are ideally built for all platforms (MSIL)
+                while your local StS2 version will be for your specific platform. -->
+        <NoWarn>$(NoWarn);MSB3270</NoWarn>
+        <!-- STS002 (ModAnalyzers): fails the build while the mod has no localization files at all, as an empty mod does.
+             Once you add Playground/localization/, you can remove this. -->
+        <NoWarn>$(NoWarn);STS002</NoWarn>
+    </PropertyGroup>
+
+
+    <ItemGroup Condition="Exists('$(Sts2DataDir)')">
+        <Reference Include="0Harmony">
+            <HintPath>$(Sts2DataDir)/0Harmony.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="sts2">
+            <HintPath>$(Sts2DataDir)/sts2.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <ItemGroup Condition="$(Publicize)">
+        <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="All"/>
+        <Publicize Include="sts2" IncludeVirtualMembers="false" IncludeCompilerGeneratedMembers="false"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Alchyr.Sts2.BaseLib" Version="*" PrivateAssets="All"/>
+        <PackageReference Include="Alchyr.Sts2.ModAnalyzers" Version="*"/>
+        <!-- Generates a .pck file when building if only using simple assets. May not work on all setups. Uncomment to test. -->
+        <!-- <PackageReference Include="BSchneppe.StS2.PckPacker" Version="0.1.1" PrivateAssets="All" /> -->
+        <AdditionalFiles Include="Playground/localization/**/*.json"/> <!-- Used by analyzer -->
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Remove="Playground/**"/>
+        <!-- Offline tests are their own project (see InterfaceInjection.Tests/README.md), not part of the mod. -->
+        <Compile Remove="InterfaceInjection.Tests/**"/>
+        <Compile Condition="'$(Configuration)' != 'Debug'" Remove="editor/**"/>
+        <EmbeddedResource Remove="Playground/**"/>
+
+        <None Condition="Exists('Directory.Build.props')" Include="Directory.Build.props"/>
+        <None Include="Playground/**"/>
+        <None Include="PlaygroundCode/**"/>
+        <None Include="Playground.json"/>
+        <None Include="project.godot"/>
+        <None Include="override.cfg"/>
+        <None Include="Properties/**"/> <!-- launchSettings.json: Visual Studio launch profiles (Player, Editor) -->
+        <None Include=".gitignore"/>
+    </ItemGroup>
+
+    <Target Name="CheckDependencyPaths">
+        <Error
+                Text=" Slay the Spire 2 data not found at path '$(Sts2DataDir)'"
+                Condition="'$(Sts2DataDir)' == '' or !Exists('$(Sts2DataDir)')"/>
+    </Target>
+
+    <Target Name="UpdateDependencyVersions" BeforeTargets="BeforeBuild" Condition="Exists('.godot/mono/temp/obj/project.assets.json')">
+        <PropertyGroup>
+            <ManifestPath>$(MSBuildProjectName).json</ManifestPath>
+        </PropertyGroup>
+
+        <PropertyGroup>
+            <NuGetData>$([System.IO.File]::ReadAllText(".godot/mono/temp/obj/project.assets.json"))</NuGetData>
+            <ActiveBaseLibVersion>$([System.Text.RegularExpressions.Regex]::Match($(NuGetData), '"Alchyr.Sts2.BaseLib\/([^"]*)').Result('$1'))</ActiveBaseLibVersion>
+            <OldContent>$([System.IO.File]::ReadAllText($(ManifestPath)))</OldContent>
+            <NewContent>$([System.Text.RegularExpressions.Regex]::Replace($(OldContent), '("id":\s*"BaseLib",\s*"min_version":\s*")[^"]*', '${1}$(ActiveBaseLibVersion)'))</NewContent>
+        </PropertyGroup>
+
+        <WriteLinesToFile
+                Condition="'$(OldContent)' != '$(NewContent)'"
+                File="$(ManifestPath)"
+                Lines="$(NewContent)"
+                Overwrite="true"
+                Encoding="UTF-8"/>
+
+        <Message Condition="'$(OldContent)' != '$(NewContent)'"
+                 Text="Updated BaseLib dependency version in mod manifest json to version $(ActiveBaseLibVersion)"
+                 Importance="high"/>
+    </Target>
+
+    <!-- The editor-player loads only mods/_Always and mods/<ProjectName>Mods (pre-patch modot.native.separateprojectmods),
+         so this project's own mod goes to mods/<ProjectName>Mods/<ProjectName>/. -->
+    <PropertyGroup>
+        <!-- The mod packer that Publish packs the .pck with (see mod_packers/ next to the MoDot .exe). -->
+        <ModPacker Condition="'$(ModPacker)' == ''">modot.default</ModPacker>
+        <ModotModFolder>$(ModotModsPath)$(MSBuildProjectName)Mods/$(MSBuildProjectName)/</ModotModFolder>
+        <!-- Where this configuration's .pck goes, the same folder as its .dll, .pdb and .json below: Debug to the Modot
+             mods folder, the other configurations to the game's mods folder. Empty for Debug without ModotModsPath. -->
+        <ModOutputFolder Condition="'$(Configuration)' == 'Debug' and '$(ModotModsPath)' != ''">$(ModotModFolder)</ModOutputFolder>
+        <ModOutputFolder Condition="'$(Configuration)' != 'Debug'">$(ModsPath)$(MSBuildProjectName)/</ModOutputFolder>
+    </PropertyGroup>
+
+    <!-- Debug builds contain the editor-only code. Debug config goes to MoDot path, others go to Sts2 path -->
+    <Target Name="CopyToModotModsFolderOnBuild" AfterTargets="PostBuildEvent"
+            Condition="'$(Configuration)' == 'Debug' and '$(ModotModsPath)' != ''">
+        <Message Text="Copying .dll .pdb and .json to the Modot mods folder ($(ModotModFolder))." Importance="high"/>
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModotModFolder)"/>
+        <Copy SourceFiles="$(AssemblyName).json" DestinationFolder="$(ModotModFolder)"/>
+        <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(ModotModFolder)"/>
+    </Target>
+    <Target Name="CopyToSts2ModsFolderOnBuild" AfterTargets="PostBuildEvent"
+            Condition="'$(Configuration)' != 'Debug'">
+        <Message Text="Copying .dll .pdb and .json to mods folder." Importance="high"/>
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModsPath)$(MSBuildProjectName)/"/>
+        <Copy SourceFiles="$(AssemblyName).json" DestinationFolder="$(ModsPath)$(MSBuildProjectName)/"/>
+        <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(ModsPath)$(MSBuildProjectName)/"/>
+    </Target>
+
+    <Target Name="CopyQuickPck" AfterTargets="PackPck" Condition="Exists('$(PckPackerOutputPath)') And '$(PckPackerSkipped)' != 'true' And '$(ModOutputFolder)' != ''">
+        <Message Text="Copying quick .pck to the mods folder ($(ModOutputFolder))." Importance="high"/>
+        <Copy SourceFiles="$(PckPackerOutputPath)"
+              DestinationFolder="$(ModOutputFolder)"/>
+    </Target>
+
+    <Target Name="NeedModotForPublish" BeforeTargets="Publish">
+        <Error Text=" Modot path must be set up before publishing; Modot not found at path '$(ModotPath)'. Check Directory.Build.props file."
+               Condition="'$(ModotPath)' == '' or !Exists('$(ModotPath)')"/>
+        <Error Text=" Modot mods path must be set up before publishing the Debug configuration, whose .pck goes to the Modot mods folder; ModotModsPath is empty. Check Directory.Build.props file."
+               Condition="'$(ModOutputFolder)' == ''"/>
+    </Target>
+
+
+    <Target Name="ModotPublish" AfterTargets="Publish" Condition="'$(ModotPath)' != '' and Exists('$(ModotPath)') and '$(IsInnerGodotExport)' != 'true'">
+
+        <!-- Exec runs its command as a batch file, where every line is a command of its own, so the arguments are put
+            together here, one per line, and the command stays on one line. -->
+        <PropertyGroup>
+            <PackModArgs>--headless</PackModArgs>
+            <PackModArgs>$(PackModArgs) --audio-driver Dummy</PackModArgs>
+            <PackModArgs>$(PackModArgs) --path &quot;$(MSBuildProjectDirectory)&quot;</PackModArgs>
+            <PackModArgs>$(PackModArgs) --pack-mod &quot;$(ModPacker)&quot; &quot;$(ModOutputFolder)$(MSBuildProjectName).pck&quot;</PackModArgs>
+        </PropertyGroup>
+        <Message Text="Packing $(MSBuildProjectName) with the mod packer $(ModPacker) into $(ModOutputFolder)$(MSBuildProjectName).pck" Importance="high"/>
+        <Exec Command="&quot;$(ModotPath)&quot; $(PackModArgs)"
+              EnvironmentVariables="IsInnerGodotExport=true;MSBUILDDISABLENODEREUSE=1"
+              IgnoreStandardErrorWarningFormat="true"/>
+    </Target>
+
+
+</Project>

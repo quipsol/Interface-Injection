@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Playground", "Playground.csproj", "{F1B83F64-1B17-43F7-A495-3FFF1051BA53}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InterfaceInjection.Tests", "InterfaceInjection.Tests\InterfaceInjection.Tests.csproj", "{C93E4916-7135-4B30-A3CF-9DD5AB8C114C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		ExportDebug|Any CPU = ExportDebug|Any CPU
+		ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F1B83F64-1B17-43F7-A495-3FFF1051BA53}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F1B83F64-1B17-43F7-A495-3FFF1051BA53}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F1B83F64-1B17-43F7-A495-3FFF1051BA53}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{F1B83F64-1B17-43F7-A495-3FFF1051BA53}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{F1B83F64-1B17-43F7-A495-3FFF1051BA53}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{F1B83F64-1B17-43F7-A495-3FFF1051BA53}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+		{C93E4916-7135-4B30-A3CF-9DD5AB8C114C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C93E4916-7135-4B30-A3CF-9DD5AB8C114C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C93E4916-7135-4B30-A3CF-9DD5AB8C114C}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C93E4916-7135-4B30-A3CF-9DD5AB8C114C}.ExportRelease|Any CPU.ActiveCfg = Debug|Any CPU
+	EndGlobalSection
+EndGlobal

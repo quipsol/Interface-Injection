@@ -1,0 +1,14 @@
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\bin\Release\net9.0\InterfaceInjection.Tests.exe
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\bin\Release\net9.0\InterfaceInjection.Tests.deps.json
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\bin\Release\net9.0\InterfaceInjection.Tests.runtimeconfig.json
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\bin\Release\net9.0\InterfaceInjection.Tests.dll
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\bin\Release\net9.0\InterfaceInjection.Tests.pdb
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\obj\Release\net9.0\InterfaceInjection.Tests.GeneratedMSBuildEditorConfig.editorconfig
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\obj\Release\net9.0\InterfaceInjection.Tests.AssemblyInfoInputs.cache
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\obj\Release\net9.0\InterfaceInjection.Tests.AssemblyInfo.cs
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\obj\Release\net9.0\InterfaceInjection.Tests.csproj.CoreCompileInputs.cache
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\obj\Release\net9.0\InterfaceInjection.Tests.dll
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\obj\Release\net9.0\refint\InterfaceInjection.Tests.dll
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\obj\Release\net9.0\InterfaceInjection.Tests.pdb
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\obj\Release\net9.0\InterfaceInjection.Tests.genruntimeconfig.cache
+D:\Projects\Modding\Slay the Spire 2 Modding\My Mods\Playground\InterfaceInjection.Tests\obj\Release\net9.0\ref\InterfaceInjection.Tests.dll
